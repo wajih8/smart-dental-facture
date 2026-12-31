@@ -11,7 +11,7 @@ namespace SmartDental.App;
 public static class FactureDoc
 {
     const string Ink = "#22384F", Muted = "#5F7386", Rule = "#C9D4DC", Accent = "#14808A", Soft = "#E8F5F6";
-    static readonly byte[] Logo = ReadLogo();
+    public static readonly byte[] Logo = ReadLogo();
 
     static byte[] ReadLogo()
     {
@@ -88,7 +88,7 @@ public static class FactureDoc
                     var desc = Cell(t, pad);
                     if (l.Cancelled) desc.Text(t2 => { t2.Span("Annulé").Bold().FontColor("#B3363A"); if (l.Desc != "") t2.Span("  " + l.Desc).Strikethrough().FontColor(Muted); });
                     else desc.Text(l.Desc);
-                    Cell(t, pad).Text(show ? l.Teeth : "");
+                    Cell(t, pad).Text(show ? l.TeethText : "");
                     Cell(t, pad).Text(show ? l.Shade : "");
                     Cell(t, pad).AlignRight().Text(show ? Core.Text.Money(l.Price ?? 0) : "");
                     Cell(t, pad).AlignRight().Text(show ? Core.Text.Money(l.Amount) : "");
@@ -117,7 +117,7 @@ public static class FactureDoc
             col.Item().PaddingTop(16).PaddingBottom(18).Row(r =>
             {
                 r.RelativeItem().Text("Date : " + v.Date.ToString("dd/MM/yyyy", Core.Text.Fr));
-                r.AutoItem().Text(t => { t.Span("Client : ").FontColor(Muted); t.Span("Dr " + lab.Doctor(v.DoctorId).Name).FontSize(13).SemiBold(); });
+                r.AutoItem().Text(t => { t.Span("Client : ").FontColor(Muted); t.Span(lab.ClientName(v)).FontSize(13).SemiBold(); });
             });
             col.Item().Table(t =>
             {

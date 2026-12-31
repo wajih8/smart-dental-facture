@@ -28,22 +28,23 @@ public sealed partial class Lab : IDisposable
         _settings = _db.Query("SELECT key, value FROM settings", r => (r.GetString(0), r.GetString(1))).ToDictionary(x => x.Item1, x => x.Item2);
         _years = _db.Query("SELECT year, extra_books FROM years", r => (r.GetInt32(0), r.GetInt32(1))).ToDictionary(x => x.Item1, x => x.Item2);
         for (int y = FirstYear; y <= currentYear; y++) EnsureYear(y);
-        Doctors = _db.Query("SELECT id, name, city, place FROM doctors ORDER BY id", r => new Doctor { Id = r.GetInt64(0), Name = r.GetString(1), City = r.GetString(2), Place = r.GetString(3) });
+        Doctors = _db.Query("SELECT id, name, city, place, phone FROM doctors ORDER BY id", r => new Doctor { Id = r.GetInt64(0), Name = r.GetString(1), City = r.GetString(2), Place = r.GetString(3), Phone = r.GetString(4) });
         foreach (var (d, t, p) in _db.Query("SELECT doctor_id, type_id, price FROM prices", r => (r.GetInt64(0), r.GetInt64(1), Store.Dec(r, 2)!.Value)))
             Doctors.First(x => x.Id == d).Prices[t] = p;
         Types = _db.Query("SELECT id, name, price FROM types ORDER BY id", r => new WorkType { Id = r.GetInt64(0), Name = r.GetString(1), Price = Store.Dec(r, 2) });
         _books = _db.Query("SELECT year, start, doctor_id FROM books", r => (r.GetInt32(0), r.GetInt32(1), r.GetInt64(2))).ToDictionary(x => (x.Item1, x.Item2), x => x.Item3);
-        _lines = _db.Query("SELECT id, doctor_id, year, month, book_year, num, sf, date, qty, descr, teeth, shade, price, cancelled, picked, pos FROM lines ORDER BY pos, id", r => new Line
+        _lines = _db.Query("SELECT id, doctor_id, year, month, book_year, num, sf, date, qty, descr, teeth, shade, price, cancelled, picked, pos, ppa, ppa_up, ppa_low FROM lines ORDER BY pos, id", r => new Line
         {
             Id = r.GetInt64(0), DoctorId = r.GetInt64(1), Year = r.GetInt32(2), Month = r.GetInt32(3), BookYear = r.GetInt32(4),
             Num = r.IsDBNull(5) ? null : r.GetInt32(5), Sf = r.IsDBNull(6) ? null : r.GetString(6), Date = Store.Day(r, 7), Qty = Store.Dec(r, 8),
             Desc = r.GetString(9), Teeth = r.GetString(10), Shade = r.GetString(11), Price = Store.Dec(r, 12),
             Cancelled = r.GetInt32(13) != 0, Picked = r.GetInt32(14) != 0, Pos = r.GetDouble(15),
+            Ppa = (PpaKind)r.GetInt32(16), PpaUp = r.GetInt32(17), PpaLow = r.GetInt32(18),
         });
         _reste = _db.Query("SELECT doctor_id, year, month, reste FROM months", r => ((r.GetInt64(0), r.GetInt32(1), r.GetInt32(2)), Store.Dec(r, 3)!.Value)).ToDictionary(x => x.Item1, x => x.Item2);
         _avances = _db.Query("SELECT doctor_id, year, month, label, amount FROM avances ORDER BY id", r => ((r.GetInt64(0), r.GetInt32(1), r.GetInt32(2)), new Avance(r.GetString(3), Store.Dec(r, 4)!.Value)))
             .GroupBy(x => x.Item1).ToDictionary(g => g.Key, g => g.Select(x => x.Item2).ToList());
-        _ventes = _db.Query("SELECT doctor_id, year, month, num, date FROM ventes", r => new Vente(r.GetInt64(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), Store.Day(r, 4)!.Value));
+        _ventes = _db.Query("SELECT doctor_id, year, month, num, date, client FROM ventes", r => new Vente(r.GetInt64(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), Store.Day(r, 4)!.Value, r.GetString(5)));
     }
 
     public void Dispose() => _db.Dispose();
@@ -77,15 +78,15 @@ public sealed partial class Lab : IDisposable
     // ================================================================ docteurs et prix
     public Doctor Doctor(long id) => Doctors.First(d => d.Id == id);
 
-    public Doctor AddDoctor(string name, string city = "", string place = "")
+    public Doctor AddDoctor(string name, string city = "", string place = "", string phone = "")
     {
-        var id = _db.Insert("INSERT INTO doctors(name, city, place) VALUES($n,$c,$p)", ("$n", name.Trim()), ("$c", city.Trim()), ("$p", place.Trim()));
-        var d = new Doctor { Id = id, Name = name.Trim(), City = city.Trim(), Place = place.Trim() };
+        var id = _db.Insert("INSERT INTO doctors(name, city, place, phone) VALUES($n,$c,$p,$t)", ("$n", name.Trim()), ("$c", city.Trim()), ("$p", place.Trim()), ("$t", phone.Trim()));
+        var d = new Doctor { Id = id, Name = name.Trim(), City = city.Trim(), Place = place.Trim(), Phone = phone.Trim() };
         Doctors.Add(d);
         return d;
     }
 
-    public void SaveDoctor(Doctor d) => _db.Exec("UPDATE doctors SET name=$n, city=$c, place=$p WHERE id=$i", ("$n", d.Name), ("$c", d.City), ("$p", d.Place), ("$i", d.Id));
+    public void SaveDoctor(Doctor d) => _db.Exec("UPDATE doctors SET name=$n, city=$c, place=$p, phone=$t WHERE id=$i", ("$n", d.Name), ("$c", d.City), ("$p", d.Place), ("$t", d.Phone), ("$i", d.Id));
 
     /// <summary>Un docteur qui a déjà des fiches ne peut pas être supprimé.</summary>
     public bool RemoveDoctor(Doctor d)
@@ -225,9 +226,9 @@ public sealed partial class Lab : IDisposable
     }
 
     public void Save(Line l) => _db.Exec("""
-        UPDATE lines SET book_year=$b, num=$n, sf=$sf, date=$d, qty=$q, descr=$de, teeth=$t, shade=$s, price=$p, cancelled=$c, picked=$pi, pos=$po WHERE id=$i
+        UPDATE lines SET book_year=$b, num=$n, sf=$sf, date=$d, qty=$q, descr=$de, teeth=$t, shade=$s, price=$p, cancelled=$c, picked=$pi, pos=$po, ppa=$k, ppa_up=$ku, ppa_low=$kl WHERE id=$i
         """, ("$b", l.BookYear), ("$n", l.Num), ("$sf", l.Sf), ("$d", l.Date), ("$q", l.Qty), ("$de", l.Desc), ("$t", l.Teeth), ("$s", l.Shade),
-        ("$p", l.Price), ("$c", l.Cancelled), ("$pi", l.Picked), ("$po", l.Pos), ("$i", l.Id));
+        ("$p", l.Price), ("$c", l.Cancelled), ("$pi", l.Picked), ("$po", l.Pos), ("$k", (int)l.Ppa), ("$ku", l.PpaUp), ("$kl", l.PpaLow), ("$i", l.Id));
 
     public void Remove(Line l)
     {
@@ -328,8 +329,8 @@ public sealed partial class Lab : IDisposable
 
     // ================================================================ totaux
     public static List<Group> GroupLines(IEnumerable<Line> lines) => lines.Where(l => l.IsDone && !l.Cancelled)
-        .GroupBy(l => (Text.Norm(l.Desc), l.Price ?? 0))
-        .Select(g => new Group(g.First().Desc.Trim(), g.Sum(l => l.Qty ?? 0), g.Key.Item2, g.Sum(l => l.Amount))).ToList();
+        .GroupBy(l => (Text.Norm(l.FullDesc), l.Price ?? 0))
+        .Select(g => new Group(g.First().FullDesc, g.Sum(l => l.Qty ?? 0), g.Key.Item2, g.Sum(l => l.Amount))).ToList();
 
     public decimal MonthTotal(long doctorId, int year, int month) => _lines.Where(l => l.DoctorId == doctorId && l.Year == year && l.Month == month).Sum(l => l.Amount);
     public decimal YearTotal(long doctorId, int year) => _lines.Where(l => l.DoctorId == doctorId && l.Year == year).Sum(l => l.Amount);
@@ -360,6 +361,8 @@ public sealed partial class Lab : IDisposable
 
     // ================================================================ facture secondaire
     public Vente? FindVente(long doctorId, int year, int month) => _ventes.FirstOrDefault(v => v.DoctorId == doctorId && v.Year == year && v.Month == month);
+    /// <summary>Le nom écrit sur la deuxième facture.</summary>
+    public string ClientName(Vente v) => v.Client != "" ? v.Client : "Dr " + Doctor(v.DoctorId).Name;
     public int NextVenteNum(int year) => _ventes.Where(v => v.Year == year).Select(v => v.Num).DefaultIfEmpty().Max() + 1;
     public bool VenteNumTaken(Vente v) => _ventes.Any(x => x.Year == v.Year && x.Num == v.Num && (x.DoctorId != v.DoctorId || x.Month != v.Month));
 
@@ -367,8 +370,8 @@ public sealed partial class Lab : IDisposable
     {
         _ventes.RemoveAll(x => x.DoctorId == v.DoctorId && x.Year == v.Year && x.Month == v.Month);
         _ventes.Add(v);
-        _db.Exec("INSERT INTO ventes VALUES($d,$y,$m,$n,$t) ON CONFLICT(doctor_id, year, month) DO UPDATE SET num=$n, date=$t",
-            ("$d", v.DoctorId), ("$y", v.Year), ("$m", v.Month), ("$n", v.Num), ("$t", v.Date));
+        _db.Exec("INSERT INTO ventes(doctor_id, year, month, num, date, client) VALUES($d,$y,$m,$n,$t,$c) ON CONFLICT(doctor_id, year, month) DO UPDATE SET num=$n, date=$t, client=$c",
+            ("$d", v.DoctorId), ("$y", v.Year), ("$m", v.Month), ("$n", v.Num), ("$t", v.Date), ("$c", v.Client));
     }
 
     [GeneratedRegex(@"^SF ?(\d+)$", RegexOptions.IgnoreCase)]

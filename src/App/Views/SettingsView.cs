@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Microsoft.Win32;
 using SmartDental.Core;
 
@@ -25,6 +27,9 @@ public sealed class SettingsView : UserControl
         Field("Timbre fiscal de la deuxième facture (DT)", "timbre", "1", s => Text.TryAmount(s, out var v) && v >= 0 ? (v ?? 0).ToString(CultureInfo.InvariantCulture) : null);
         Head("Carnets");
         Field("Nombre de carnets par an (50 fiches chacun)", "books", "60", s => int.TryParse(s, out var n) && n is > 0 and <= 400 ? n.ToString(CultureInfo.InvariantCulture) : null);
+        Head("Importer depuis Excel");
+        _body.Children.Add(new TextBlock { Text = "Prend les docteurs, prix, fiches, restes et avances d'un classeur « facture ». Ce qui est déjà dans le programme n'est ni changé ni ajouté deux fois.", Style = (Style)FindResource("Small"), TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
+        _body.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0), Children = { Btn("Choisir un fichier Excel…", Import) } });
         Head("Vos données");
         _body.Children.Add(new TextBlock { Text = $"Tout est enregistré tout seul dans :\n{App.DataDir}\nUne copie est gardée chaque jour dans le dossier « Sauvegardes ».", Style = (Style)FindResource("Small"), TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
@@ -33,11 +38,60 @@ public sealed class SettingsView : UserControl
         _body.Children.Add(row);
     }
 
+    static void Import()
+    {
+        var d = new OpenFileDialog { Filter = "Excel (*.xlsx;*.xlsm)|*.xlsx;*.xlsm" };
+        if (d.ShowDialog() != true) return;
+        ImportPlan plan;
+        Mouse.OverrideCursor = Cursors.Wait;
+        try
+        {
+            using var file = new FileStream(d.FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);   // même s'il est ouvert dans Excel
+            var book = ExcelImport.Read(file);
+            if (book.Blocks.Count + book.Prices.Count == 0) { Ask.Tell("Rien à importer", "Ce fichier n'a pas de feuilles « Date | N° | Qte | description… » ni de feuille de prix « Dr2026 »."); return; }
+            plan = App.Lab.PlanImport(book);
+        }
+        catch (Exception x)
+        {
+            App.Log(x);
+            Ask.Tell("Fichier illisible", "Ce fichier Excel n'a pas pu être lu. Ouvrez-le dans Excel, enregistrez-le en .xlsx, puis recommencez.\n\n" + x.Message);
+            return;
+        }
+        finally { Mouse.OverrideCursor = null; }
+
+        var notes = plan.Notes.Count == 0 ? "" : "\n\nÀ savoir :\n" + string.Join("\n", plan.Notes.Select(n => "• " + n));
+        void Text(Ask a, string t) => a.AddExtra(new ScrollViewer { MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 12, 0, 0), Content = new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, LineHeight = 21, Margin = new Thickness(0, 0, 12, 0) } });
+        if (plan.Empty)
+        {
+            var none = new Ask("Rien de nouveau", null, 620);
+            Text(none, "Tout ce qui peut être importé est déjà dans le programme." + notes);
+            none.AddButton("OK", 1, true);
+            none.Run();
+            return;
+        }
+        var a = new Ask("Importer ce fichier ?", null, 620);
+        var parts = new List<string>();
+        if (plan.Added > 0) parts.Add($"{plan.Added} nouvelles lignes");
+        if (plan.Filled > 0) parts.Add($"{plan.Filled} fiches en attente remplies");
+        if (plan.DoctorsAdded > 0) parts.Add($"{plan.DoctorsAdded} nouveaux docteurs");
+        if (plan.PricesAdded > 0) parts.Add($"{plan.PricesAdded} prix manquants");
+        if (parts.Count == 0) parts.Add("Restes, avances ou noms de travaux");
+        Text(a, string.Join(", ", parts) + "." + (plan.Known > 0 ? $"\n{plan.Known} lignes sont déjà dans le programme : elles ne changent pas." : "") + "\n\n" + string.Join("\n", plan.Summary) + notes);
+        a.AddButton("Annuler", 0);
+        a.AddButton("Importer", 1, true);
+        if (a.Run() != 1) return;
+        // une copie juste avant, pour pouvoir revenir en arrière
+        var dir = Directory.CreateDirectory(Path.Combine(App.DataDir, "Sauvegardes")).FullName;
+        App.Lab.Backup(Path.Combine(dir, $"avant-import-{DateTime.Now:yyyy-MM-dd-HHmmss}.db"));
+        App.Lab.ApplyImport(plan);
+        MainWindow.Current.Toast("Import terminé.");
+    }
+
     static void Copy()
     {
         var d = new SaveFileDialog { FileName = $"facture-{DateTime.Today:yyyy-MM-dd}.db", Filter = "Sauvegarde (*.db)|*.db" };
         if (d.ShowDialog() != true) return;
-        if (string.Equals(d.FileName, System.IO.Path.Combine(App.DataDir, "facture.db"), StringComparison.OrdinalIgnoreCase)) { MainWindow.Current.Toast("Choisissez un autre endroit : c'est le fichier utilisé par le programme."); return; }
+        if (string.Equals(d.FileName, Path.Combine(App.DataDir, "facture.db"), StringComparison.OrdinalIgnoreCase)) { MainWindow.Current.Toast("Choisissez un autre endroit : c'est le fichier utilisé par le programme."); return; }
         App.Lab.Backup(d.FileName);
         MainWindow.Current.Toast("Sauvegarde copiée.");
     }

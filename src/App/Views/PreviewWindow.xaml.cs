@@ -30,6 +30,8 @@ public partial class PreviewWindow : Window
         Owner = MainWindow.Current;
         Title = (second ? "Deuxième facture" : "Facture complète") + $" · Dr {App.Lab.Doctor(id).Name} · {Text.Period(year, month)}";
         Fields.Visibility = second ? Visibility.Visible : Visibility.Hidden;
+        ClientBar.Visibility = second ? Visibility.Visible : Visibility.Collapsed;
+        DoctorBtn.Content = "Dr " + App.Lab.Doctor(id).Name;
         if (second)
         {
             _vente = App.Lab.FindVente(id, year, month) ?? new Vente(id, year, month, App.Lab.NextVenteNum(year), Text.LastDay(year, month));
@@ -64,7 +66,19 @@ public partial class PreviewWindow : Window
         if (taken) NoteText.Text = $"Le numéro {_vente!.Num:000}/{_vente.Year} est déjà sur une autre facture.";
     }
 
-    void ShowFields() { NumBox.Text = _vente!.Num.ToString("000"); DateBox.Text = _vente.Date.ToString("dd/MM/yyyy", Text.Fr); }
+    const string Passing = "Docteur passager";
+    void Doctor_Click(object s, RoutedEventArgs e) => SetClient("");
+    void Passing_Click(object s, RoutedEventArgs e) => SetClient(Passing);
+    void SetClient(string name)
+    {
+        ReadFields();
+        if (_vente == null || _vente.Client == name) return;
+        _vente = _vente with { Client = name };
+        ShowFields();
+        Render();
+    }
+
+    void ShowFields() { ClientBox.Text = App.Lab.ClientName(_vente!); NumBox.Text = _vente!.Num.ToString("000"); DateBox.Text = _vente.Date.ToString("dd/MM/yyyy", Text.Fr); }
     void Fields_Key(object s, KeyEventArgs e) { if (e.Key == Key.Enter) ReadFields(); }
     void Fields_Lost(object s, KeyboardFocusChangedEventArgs e) => ReadFields();
     void ReadFields()
@@ -73,6 +87,8 @@ public partial class PreviewWindow : Window
         var next = _vente;
         if (int.TryParse(NumBox.Text, out var n) && n > 0) next = next with { Num = n };
         if (Text.TryDate(DateBox.Text, _year, _month, out var d) && d != null) next = next with { Date = d.Value };
+        var client = ClientBox.Text.Trim();
+        next = next with { Client = client == App.Lab.ClientName(next with { Client = "" }) ? "" : client };
         bool changed = next != _vente;
         _vente = next;
         ShowFields();
@@ -82,17 +98,26 @@ public partial class PreviewWindow : Window
     /// <summary>Le numéro de la deuxième facture est réservé quand elle est imprimée ou enregistrée.</summary>
     void Reserve() { ReadFields(); if (_vente != null) App.Lab.SaveVente(_vente); }
 
-    void Pdf_Click(object s, RoutedEventArgs e)
+    void Pdf_Click(object s, RoutedEventArgs e) => SaveAs("pdf", "PDF (*.pdf)|*.pdf", "Factures PDF", path => Doc.GeneratePdf(path));
+    void Excel_Click(object s, RoutedEventArgs e) => SaveAs("xlsx", "Excel (*.xlsx)|*.xlsx", "Factures Excel", path =>
+    {
+        using var m = new MemoryStream();
+        if (_vente == null) ExcelExport.Full(App.Lab, _id, _year, _month, FactureDoc.Logo, m); else ExcelExport.Second(App.Lab, _vente, FactureDoc.Logo, m);
+        File.WriteAllBytes(path, m.ToArray());
+    });
+
+    void SaveAs(string ext, string filter, string folder, Action<string> write)
     {
         ReadFields();
-        var dir = Directory.CreateDirectory(Path.Combine(App.DataDir, "Factures PDF", _year.ToString())).FullName;
-        var name = $"{App.Lab.Doctor(_id).Name} - {_year}-{_month:00} - {(_vente == null ? "facture" : $"facture N{_vente.Num:000}")}.pdf";
-        var dlg = new SaveFileDialog { InitialDirectory = dir, FileName = string.Concat(name.Split(Path.GetInvalidFileNameChars())), Filter = "PDF (*.pdf)|*.pdf" };
+        var dir = Directory.CreateDirectory(Path.Combine(App.DataDir, folder, _year.ToString())).FullName;
+        var name = $"{App.Lab.Doctor(_id).Name} - {_year}-{_month:00} - {(_vente == null ? "facture" : $"facture N{_vente.Num:000}")}.{ext}";
+        var dlg = new SaveFileDialog { InitialDirectory = dir, FileName = string.Concat(name.Split(Path.GetInvalidFileNameChars())), Filter = filter };
         if (dlg.ShowDialog(this) != true) return;
-        try { Doc.GeneratePdf(dlg.FileName); }
-        catch (IOException) { Ask.Tell("PDF pas enregistré", "Ce PDF est ouvert dans un autre programme. Fermez-le, puis recommencez."); return; }
+        try { write(dlg.FileName); }
+        catch (IOException) { Ask.Tell("Fichier pas enregistré", "Ce fichier est ouvert dans un autre programme. Fermez-le, puis recommencez."); return; }
         Reserve();
-        Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+        try { Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { Ask.Tell("Fichier enregistré", $"Aucun programme de ce PC ne peut l'ouvrir. Il est ici :\n{dlg.FileName}"); }
         Close();
     }
 

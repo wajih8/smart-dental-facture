@@ -9,6 +9,7 @@ public static class DoctorDialog
     {
         var a = new Ask(d == null ? "Nouveau docteur" : "Modifier le docteur");
         var name = a.AddField("Nom et prénom", d?.Name ?? "");
+        var phone = a.AddField("Téléphone", d?.Phone ?? "");
         var city = a.AddField("Ville du cabinet", d?.City ?? "");
         var place = a.AddField("Lieu écrit devant la date sur la facture (ex. Zaghouan)", d?.Place ?? "Zaghouan");
         if (d != null) a.AddButton("Supprimer", 2).Foreground = (System.Windows.Media.Brush)a.FindResource("Danger");
@@ -18,10 +19,10 @@ public static class DoctorDialog
         switch (a.Run())
         {
             case 1 when d == null:
-                App.Lab.AddDoctor(name.Text, city.Text, place.Text);
+                App.Lab.AddDoctor(name.Text, city.Text, place.Text, phone.Text);
                 return true;
             case 1:
-                (d!.Name, d.City, d.Place) = (name.Text.Trim(), city.Text.Trim(), place.Text.Trim());
+                (d!.Name, d.City, d.Place, d.Phone) = (name.Text.Trim(), city.Text.Trim(), place.Text.Trim(), phone.Text.Trim());
                 App.Lab.SaveDoctor(d);
                 return true;
             case 2 when App.Lab.Lines.Any(l => l.DoctorId == d!.Id):

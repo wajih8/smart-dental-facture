@@ -3,6 +3,12 @@
     <Style x:Key="Head" TargetType="TextBlock" BasedOn="{StaticResource Small}"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="9,0,0,0"/></Style>
     <Style x:Key="Cell" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Margin" Value="0,0,6,0"/><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="8,5"/><Setter Property="IsEnabled" Value="{Binding Editable}"/></Style>
     <Style x:Key="RowBtn" TargetType="Button" BasedOn="{StaticResource Ghost}"><Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="Padding" Value="0"/><Setter Property="Foreground" Value="{StaticResource Muted}"/></Style>
+    <Style x:Key="PickCell" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Margin" Value="0,0,6,0"/><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="8,5"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="IsEnabled" Value="{Binding Editable}"/>
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
+        <DockPanel><TextBlock DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="{StaticResource Icons}" FontSize="9" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="4,0,0,0"/><TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" TextTrimming="CharacterEllipsis"/></DockPanel>
+      </DataTemplate></Setter.Value></Setter>
+    </Style>
     <DataTemplate x:Key="BookTile">
       <Grid Margin="0,0,8,8">
         <Button Style="{StaticResource CardButton}" Padding="10,8" Height="60" IsEnabled="{Binding Enabled}" Background="{Binding Back}" BorderBrush="{Binding Edge}" Click="Book_Click" AutomationProperties.Name="{Binding Label}">
@@ -16,7 +22,7 @@
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
         <Button x:Name="BookBtn" Click="BookBtn_Click" AutomationProperties.Name="Choisir le carnet"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE82D;" Margin="0,0,9,0"/><TextBlock x:Name="BookText" Style="{StaticResource BtnText}"/><TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10" Margin="10,0,0,0"/></StackPanel></Button>
-        <Button x:Name="PdfBtn" Style="{StaticResource Primary}" Margin="10,0,0,0" Click="PdfBtn_Click" AutomationProperties.Name="PDF ou imprimer"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE749;" Margin="0,0,9,0"/><TextBlock Text="PDF / Imprimer" Style="{StaticResource BtnText}"/><TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10" Margin="10,0,0,0"/></StackPanel></Button>
+        <Button x:Name="PdfBtn" Style="{StaticResource Primary}" Margin="10,0,0,0" Click="PdfBtn_Click" ToolTip="PDF, Excel ou imprimer" AutomationProperties.Name="PDF, Excel ou imprimer"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE749;" Margin="0,0,9,0"/><TextBlock Text="PDF / Excel" Style="{StaticResource BtnText}"/><TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10" Margin="10,0,0,0"/></StackPanel></Button>
       </StackPanel>
       <StackPanel Orientation="Horizontal">
         <Button Style="{StaticResource Ghost}" Click="Back_Click" ToolTip="Retour aux mois" AutomationProperties.Name="Retour"><TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" FontSize="16"/></Button>
@@ -105,8 +111,8 @@
                     <TextBox Grid.Column="2" Style="{StaticResource Cell}" Text="{Binding Num}" FontWeight="SemiBold" AutomationProperties.Name="Numéro de fiche"/>
                     <TextBox Grid.Column="3" Style="{StaticResource Cell}" Text="{Binding Qty}" x:Name="QtyBox" AutomationProperties.Name="Quantité"/>
                     <v:TypeBox Grid.Column="4" Height="34" Margin="0,0,6,0" Text="{Binding Desc}" Source="{Binding Types}" IsEnabled="{Binding Editable}"/>
-                    <TextBox Grid.Column="5" Style="{StaticResource Cell}" Text="{Binding Teeth}" AutomationProperties.Name="Dents"/>
-                    <TextBox Grid.Column="6" Style="{StaticResource Cell}" Text="{Binding Shade}" AutomationProperties.Name="Teinte"/>
+                    <Button Grid.Column="5" Style="{StaticResource PickCell}" Tag="{Binding TeethText}" Foreground="{Binding TeethBrush}" ToolTip="{Binding TeethTip}" Click="Teeth_Click" AutomationProperties.Name="Dents"/>
+                    <Button Grid.Column="6" Style="{StaticResource PickCell}" Tag="{Binding Shade}" Click="Shade_Click" AutomationProperties.Name="Teinte"/>
                     <TextBox Grid.Column="7" Style="{StaticResource Cell}" Text="{Binding Price}" Tag="Last" AutomationProperties.Name="Prix"/>
                     <TextBlock Grid.Column="8" Text="{Binding AmountText}" Foreground="{Binding AmountBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <StackPanel Grid.Column="9" Orientation="Horizontal">

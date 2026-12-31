@@ -5,7 +5,7 @@ namespace SmartDental.Core;
 /// <summary>Données de départ tirées du classeur Excel (tools/import_excel.py).</summary>
 public static class Seed
 {
-    static readonly string[] DefaultTypes = ["CIV Céramique", "CIV Résine", "CCM", "CC", "PPA 1 dent", "PPA dent suppl.", "PT", "PT > et <", "PEI", "Réparation", "Jakette", "Provisoire", "Zircone", "Full Zircone", "Facette", "Stilitte", "Gouttiere"];
+    static readonly string[] DefaultTypes = ["CIV Céramique", "CIV Résine", "CCM", "CC", "PPA 1 dent", "PPA dent suppl.", "PPA Flexite 1 à 3", "PPA Flexite 4 à 6", "PPA Flexite 7 à 9", "PPA Flexite Total", "PT", "PT > et <", "PEI", "Réparation", "Jakette", "Provisoire", "Zircone", "Full Zircone", "Facette", "Stilitte", "Stilitte dent suppl.", "Gouttiere"];
 
     sealed record SDoctor(string Name, string City, string Place, Dictionary<string, decimal> Prices);
     sealed record SRow(string Doctor, int Year, int Month, string Date, int? Num, string? Sf, decimal? Qty, string Desc, string Dents, string Teinte, decimal? Pu, bool Annule);

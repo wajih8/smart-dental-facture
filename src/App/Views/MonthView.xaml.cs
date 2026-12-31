@@ -27,12 +27,14 @@ public partial class MonthView : UserControl
     public MonthView(long id, int year, int month)
     {
         (_id, _year, _month) = (id, year, month);
-        TypeItems = Lab.Types.Select(t => new TypeItem(t.Name, Lab.PriceFor(id, t) is { } p ? Text.Money(p) + " DT" : "")).ToList();
+        // les tarifs « 1 dent », « dent suppl. »… servent au calcul : dans la liste, une PPA est un seul travail
+        var ppa = new[] { PpaKind.Resine, PpaKind.Flexite, PpaKind.Stilitte }.Select(k => new TypeItem(Ppa.Name(k), Lab.PpaPrice(id, k, 1, 0).Price is { } p ? $"dès {Text.Money(p)} DT" : ""));
+        TypeItems = Lab.Types.Where(t => !Ppa.IsPart(t.Name)).Select(t => new TypeItem(t.Name, Lab.PriceFor(id, t) is { } p ? Text.Money(p) + " DT" : "")).Concat(ppa).ToList();
         InitializeComponent();
         var d = Lab.Doctor(id);
         Title.Text = "Dr " + d.Name;
-        SubTitle.Text = d.City;
-        if (d.City == "") SubTitle.Visibility = Visibility.Collapsed;
+        SubTitle.Text = string.Join(" · ", new[] { d.City, d.Phone }.Where(x => x != ""));
+        if (SubTitle.Text == "") SubTitle.Visibility = Visibility.Collapsed;
         PeriodText.Text = Text.Period(year, month);
         Rows.ItemsSource = _rows;
         Reload();
@@ -54,6 +56,7 @@ public partial class MonthView : UserControl
         if (_rows.FirstOrDefault(r => r.Line == l) is not { } vm || Rows.ItemContainerGenerator.ContainerFromItem(vm) is not FrameworkElement c) return;
         c.BringIntoView();
         if (Find(c, "QtyBox") is TextBox box) { box.Focus(); box.SelectAll(); }
+        if (vm == _rows[^1]) Scroll.ScrollToEnd();   // la nouvelle ligne est visible en entier
     }
 
     static FrameworkElement? Find(DependencyObject root, string name)
@@ -137,6 +140,18 @@ public partial class MonthView : UserControl
 
     void AddSf_Click(object s, RoutedEventArgs e) => Reload(Lab.AddWithoutFiche(_id, _year, _month, DefaultDate));
     void Same_Click(object s, RoutedEventArgs e) => Reload(Lab.AddSameFiche(Vm<RowVm>(s).Line));
+
+    void Teeth_Click(object s, RoutedEventArgs e)
+    {
+        MainWindow.Current.CommitFocus();
+        Vm<RowVm>(s).EditTeeth();
+        ((Button)s).Focus();
+    }
+    void Shade_Click(object s, RoutedEventArgs e)
+    {
+        var (b, vm) = ((Button)s, Vm<RowVm>(s));
+        ShadePopup.Open(b, vm.Shade, v => { vm.SetShade(v); b.Focus(); });
+    }
 
     void Cancel_Click(object s, RoutedEventArgs e)
     {
@@ -342,7 +357,7 @@ public partial class MonthView : UserControl
         pop.Child = new Border { Style = (Style)FindResource("Panel"), Width = 350, Padding = new Thickness(12, 12, 12, 4), Margin = new Thickness(10, 6, 10, 14),
             Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 3, Opacity = 0.2 },
             Child = new StackPanel { Children = {
-                Item("Facture complète", "Toutes les fiches du mois", _rows.Count > 0, () => new PreviewWindow(_id, _year, _month, false).ShowDialog()),
+                Item("Facture complète", "Toutes les fiches du mois : PDF, Excel ou imprimante", _rows.Count > 0, () => new PreviewWindow(_id, _year, _month, false).ShowDialog()),
                 Item("Deuxième facture", picked == 0 ? "Choisissez d'abord des lignes avec +" : $"Seulement les {picked} ligne{(picked > 1 ? "s" : "")} choisie{(picked > 1 ? "s" : "")} avec +", picked > 0, () => new PreviewWindow(_id, _year, _month, true).ShowDialog()) } } };
         pop.IsOpen = true;
     }

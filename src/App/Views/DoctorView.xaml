@@ -19,6 +19,7 @@
       <StackPanel Orientation="Horizontal" Margin="-8,0,0,16">
         <Button Style="{StaticResource Ghost}" Click="Back_Click" ToolTip="Retour aux docteurs" AutomationProperties.Name="Retour"><TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" FontSize="16"/></Button>
         <TextBlock x:Name="Title" Style="{StaticResource H1}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="Phone" Style="{StaticResource Small}" FontSize="15" VerticalAlignment="Center" Margin="18,4,0,0"/>
       </StackPanel>
       <Border Style="{StaticResource Panel}" Padding="24,18">
         <DockPanel>

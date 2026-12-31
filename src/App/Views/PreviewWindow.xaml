@@ -5,13 +5,22 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button Click="Print_Click" AutomationProperties.Name="Imprimer"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE749;" Margin="0,0,9,0"/><TextBlock Text="Imprimer" Style="{StaticResource BtnText}"/></StackPanel></Button>
-          <Button Style="{StaticResource Primary}" Margin="10,0,0,0" Click="Pdf_Click" AutomationProperties.Name="Enregistrer en PDF"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xEA90;" Margin="0,0,9,0"/><TextBlock Text="Enregistrer en PDF" Style="{StaticResource BtnText}"/></StackPanel></Button>
+          <Button Margin="10,0,0,0" Click="Excel_Click" AutomationProperties.Name="Enregistrer en Excel"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9F9;" Margin="0,0,9,0"/><TextBlock Text="Excel" Style="{StaticResource BtnText}"/></StackPanel></Button>
+          <Button Style="{StaticResource Primary}" Margin="10,0,0,0" Click="Pdf_Click" AutomationProperties.Name="Enregistrer en PDF"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xEA90;" Margin="0,0,9,0"/><TextBlock Text="PDF" Style="{StaticResource BtnText}"/></StackPanel></Button>
         </StackPanel>
         <StackPanel x:Name="Fields" Orientation="Horizontal">
           <TextBlock Text="Facture N°" VerticalAlignment="Center"/><TextBox x:Name="NumBox" Width="70" Margin="8,0,16,0" LostKeyboardFocus="Fields_Lost" KeyDown="Fields_Key" AutomationProperties.Name="Numéro de facture"/>
           <TextBlock Text="Date" VerticalAlignment="Center"/><TextBox x:Name="DateBox" Width="104" Margin="8,0,0,0" LostKeyboardFocus="Fields_Lost" KeyDown="Fields_Key" AutomationProperties.Name="Date de facture"/>
         </StackPanel>
       </DockPanel>
+    </Border>
+    <Border x:Name="ClientBar" DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="20,10">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="Client" VerticalAlignment="Center"/>
+        <TextBox x:Name="ClientBox" Width="300" Margin="8,0,16,0" LostKeyboardFocus="Fields_Lost" KeyDown="Fields_Key" AutomationProperties.Name="Client de la facture"/>
+        <Button x:Name="DoctorBtn" Click="Doctor_Click" Padding="12,7"/>
+        <Button x:Name="PassingBtn" Content="Docteur passager" Click="Passing_Click" Margin="8,0,0,0" Padding="12,7"/>
+      </StackPanel>
     </Border>
     <Border x:Name="NoteBar" DockPanel.Dock="Top" Background="{StaticResource WarnSoft}" Padding="20,9" Visibility="Collapsed"><TextBlock x:Name="NoteText" Foreground="{StaticResource Warn}" TextWrapping="Wrap"/></Border>
     <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Pages" Margin="0,20,0,8"/></ScrollViewer>

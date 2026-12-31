@@ -49,19 +49,18 @@ public sealed class RowVm(Line line, MonthView view) : INotifyPropertyChanged
         {
             value = (value ?? "").Trim();
             if (value == Line.Desc) return;
-            Line.Desc = value;
-            if (App.Lab.FindType(value) is { } t)
-            {
-                Line.Desc = t.Name;
-                if (App.Lab.PriceFor(Line.DoctorId, t) is { } p) Line.Price = p;
-            }
-            if (value != "") Line.Qty ??= 1;
+            App.Lab.SetWork(Line, value);
             Saved();
             view.RefreshBook();
         }
     }
-    public string Teeth { get => Line.Teeth; set { if (value.Trim() != Line.Teeth) { Line.Teeth = value.Trim(); Saved(); } } }
-    public string Shade { get => Line.Shade; set { if (value.Trim() != Line.Shade) { Line.Shade = value.Trim(); Saved(); } } }
+    bool NeedsTeeth => Line.Ppa != PpaKind.None && Line.TeethText == "";
+    public string TeethText => NeedsTeeth ? "Combien ?" : Line.TeethText;
+    public Brush TeethBrush => Res(NeedsTeeth ? "Warn" : "Ink");
+    public string? TeethTip => Line.Ppa != PpaKind.None && Line.Teeth != "" ? Line.Teeth : Line.TeethText.Length > 14 ? Line.TeethText : null;
+    public string Shade => Line.Shade;
+    public void EditTeeth() { if (TeethDialog.Edit(Line)) { Saved(); view.RefreshBook(); } }
+    public void SetShade(string value) { Line.Shade = value; Saved(); }
     public string Price
     {
         get => Text.Number(Line.Price);

@@ -17,6 +17,7 @@ public partial class DoctorView : UserControl
         InitializeComponent();
         var d = App.Lab.Doctor(id);
         Title.Text = "Dr " + d.Name + (d.City == "" ? "" : " · " + d.City);
+        Phone.Text = d.Phone == "" ? "" : "Tél. " + d.Phone;
         SetRange(year ?? Math.Min(DateTime.Today.Year, App.Lab.Years.Max()));
     }
 

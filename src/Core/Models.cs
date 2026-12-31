@@ -7,6 +7,7 @@ public sealed class Doctor
     public string City { get; set; } = "";
     /// <summary>Ville écrite devant la date sur la facture (« Zaghouan le 31/01/2026 »).</summary>
     public string Place { get; set; } = "";
+    public string Phone { get; set; } = "";
     public Dictionary<long, decimal> Prices { get; } = new();
 }
 
@@ -34,6 +35,10 @@ public sealed class Line
     public string Teeth { get; set; } = "";
     public string Shade { get; set; } = "";
     public decimal? Price { get; set; }
+    /// <summary>Matière si le travail est une PPA. Teeth garde alors les numéros, mais on écrit seulement le nombre.</summary>
+    public PpaKind Ppa { get; set; }
+    public int PpaUp { get; set; }
+    public int PpaLow { get; set; }
     public bool Cancelled { get; set; }
     /// <summary>Choisie avec « + » pour la facture secondaire.</summary>
     public bool Picked { get; set; }
@@ -43,10 +48,15 @@ public sealed class Line
     public bool IsDone => Cancelled || !string.IsNullOrWhiteSpace(Desc);
     public decimal Amount => Cancelled || !IsDone ? 0 : Math.Round((Qty ?? 0) * (Price ?? 0), 3);
     public int Period => Year * 12 + Month;
+    /// <summary>Ce qui est écrit dans la colonne des dents : les numéros, ou « 8 dents » pour une PPA.</summary>
+    public string TeethText => Ppa == PpaKind.None ? Teeth : Core.Ppa.CountText(PpaUp, PpaLow, false);
+    /// <summary>Le travail sans la colonne des dents : « PPA 8 dents ».</summary>
+    public string FullDesc => Ppa == PpaKind.None ? Desc.Trim() : $"{Desc} {Core.Ppa.CountText(PpaUp, PpaLow)}".Trim();
 }
 
 public sealed record Avance(string Label, decimal Amount);
-public sealed record Vente(long DoctorId, int Year, int Month, int Num, DateTime Date);
+/// <summary>Deuxième facture. Client vide : le nom du docteur ; sinon « Docteur passager » ou un autre nom.</summary>
+public sealed record Vente(long DoctorId, int Year, int Month, int Num, DateTime Date, string Client = "");
 public sealed record Group(string Desc, decimal Qty, decimal Price, decimal Amount);
 public sealed record Balance(decimal Total, decimal Reste, IReadOnlyList<Avance> Avances, decimal Paid, decimal Due)
 {

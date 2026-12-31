@@ -6,8 +6,12 @@ Programme Windows (.NET 8, WPF, SQLite) pour un laboratoire de prothèse dentair
 
 - Docteurs → année → mois, chaque docteur avec ses propres prix.
 - Carnets de 50 fiches (1501 – 1550…). Un carnet appartient à un seul docteur ; les carnets repartent à zéro chaque année.
+- Dents choisies sur un schéma des 32 dents, teinte choisie dans le teintier Vita (A1 – D4) ou écrite.
+- PPA (résine, Flexite, Stilitte) : quantité 1, seul le nombre de dents est écrit, et le prix est calculé par arcade avec les tarifs du docteur
+  (résine : 1re dent + dents suppl. ; Flexite : par tranche ; Stilitte : base + dents). On peut aussi écrire « PPA < 6 dents ».
 - Fiche déchirée : « Annulé ». Fiche utilisée mais pas reçue : « En attente », puis facturée dans le mois où elle arrive.
-- Deux factures : complète (toutes les fiches) et deuxième facture (lignes choisies avec « + »), en PDF ou à l'imprimante.
+- Deux factures : complète (toutes les fiches) et deuxième facture (lignes choisies avec « + »), en PDF, en Excel ou à l'imprimante. Le client de la deuxième peut être « Docteur passager » ou un autre nom.
+- Import d'un classeur Excel du laboratoire (Réglages) : ajoute ce qui manque, sans rien remplacer ni compter deux fois.
 
 ## Construire
 

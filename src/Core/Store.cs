@@ -34,8 +34,19 @@ public sealed class Store : IDisposable
                 year INTEGER NOT NULL, month INTEGER NOT NULL, label TEXT NOT NULL, amount TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS ventes(doctor_id INTEGER NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
                 year INTEGER NOT NULL, month INTEGER NOT NULL, num INTEGER NOT NULL, date TEXT NOT NULL, PRIMARY KEY(doctor_id, year, month));
-            PRAGMA user_version = 1;
             """);
+        AddColumn("lines", "ppa", "INTEGER NOT NULL DEFAULT 0");
+        AddColumn("lines", "ppa_up", "INTEGER NOT NULL DEFAULT 0");
+        AddColumn("lines", "ppa_low", "INTEGER NOT NULL DEFAULT 0");
+        AddColumn("doctors", "phone", "TEXT NOT NULL DEFAULT ''");
+        AddColumn("ventes", "client", "TEXT NOT NULL DEFAULT ''");
+        Exec("PRAGMA user_version = 2");
+    }
+
+    /// <summary>Les fichiers des anciennes versions reçoivent les nouvelles colonnes, sans toucher aux données.</summary>
+    void AddColumn(string table, string name, string type)
+    {
+        if (!Query($"PRAGMA table_info({table})", r => r.GetString(1)).Contains(name)) Exec($"ALTER TABLE {table} ADD COLUMN {name} {type}");
     }
 
     public void Dispose() => _db.Dispose();

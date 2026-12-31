@@ -18,11 +18,11 @@ public partial class HomeView : UserControl
     {
         var q = Text.Norm(Search.Text);
         int year = DateTime.Today.Year;
-        Cards.ItemsSource = App.Lab.Doctors.Where(d => Text.Norm(d.Name + " " + d.City).Contains(q)).OrderBy(d => Text.Norm(d.Name)).Select(d =>
+        Cards.ItemsSource = App.Lab.Doctors.Where(d => Text.Norm($"{d.Name} {d.City} {d.Phone}").Contains(q)).OrderBy(d => Text.Norm(d.Name)).Select(d =>
         {
             int held = App.Lab.Held(d.Id).Count;
             var initials = string.Concat(d.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries) is { Length: > 0 } p ? (p.Length > 1 ? $"{p[0][0]}{p[^1][0]}" : $"{p[0][0]}") : "?").ToUpperInvariant();
-            return new Card(d.Id, d.Name, d.City, initials, $"{year} : {Text.Money(App.Lab.YearTotal(d.Id, year))} DT", $"{held} en attente", held > 0 ? Visibility.Visible : Visibility.Collapsed);
+            return new Card(d.Id, d.Name, string.Join(" · ", new[] { d.City, d.Phone }.Where(x => x != "")), initials, $"{year} : {Text.Money(App.Lab.YearTotal(d.Id, year))} DT", $"{held} en attente", held > 0 ? Visibility.Visible : Visibility.Collapsed);
         }).ToList();
         Hint.Visibility = Search.Text == "" ? Visibility.Visible : Visibility.Collapsed;
     }
