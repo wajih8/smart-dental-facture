@@ -1,0 +1,118 @@
+using System.Diagnostics;
+using System.IO;
+using System.Printing;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;
+using QuestPDF.Fluent;
+using QuestPDF.Infrastructure;
+using SmartDental.Core;
+using Image = System.Windows.Controls.Image;
+using Size = System.Windows.Size;
+
+namespace SmartDental.App.Views;
+
+public partial class PreviewWindow : Window
+{
+    readonly long _id;
+    readonly int _year, _month;
+    Vente? _vente;
+
+    public PreviewWindow(long id, int year, int month, bool second)
+    {
+        (_id, _year, _month) = (id, year, month);
+        InitializeComponent();
+        Owner = MainWindow.Current;
+        Title = (second ? "Deuxième facture" : "Facture complète") + $" · Dr {App.Lab.Doctor(id).Name} · {Text.Period(year, month)}";
+        Fields.Visibility = second ? Visibility.Visible : Visibility.Hidden;
+        if (second)
+        {
+            _vente = App.Lab.FindVente(id, year, month) ?? new Vente(id, year, month, App.Lab.NextVenteNum(year), Text.LastDay(year, month));
+            ShowFields();
+        }
+        Render();
+    }
+
+    Document Doc => _vente == null ? FactureDoc.Full(_id, _year, _month) : FactureDoc.Second(_vente);
+
+    static BitmapImage Bitmap(byte[] png)
+    {
+        var b = new BitmapImage();
+        b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = new MemoryStream(png); b.EndInit();
+        b.Freeze();
+        return b;
+    }
+
+    List<BitmapImage> Images(int dpi) => Doc.GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = dpi }).Select(Bitmap).ToList();
+
+    void Render()
+    {
+        Pages.Children.Clear();
+        foreach (var img in Images(150))
+        {
+            var i = new Image { Source = img, Width = 760 };
+            RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.HighQuality);
+            Pages.Children.Add(new Border { Background = Brushes.White, HorizontalAlignment = System.Windows.HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 16), Child = i, Effect = new DropShadowEffect { BlurRadius = 12, ShadowDepth = 1, Opacity = 0.18 } });
+        }
+        var taken = _vente != null && App.Lab.VenteNumTaken(_vente);
+        NoteBar.Visibility = taken ? Visibility.Visible : Visibility.Collapsed;
+        if (taken) NoteText.Text = $"Le numéro {_vente!.Num:000}/{_vente.Year} est déjà sur une autre facture.";
+    }
+
+    void ShowFields() { NumBox.Text = _vente!.Num.ToString("000"); DateBox.Text = _vente.Date.ToString("dd/MM/yyyy", Text.Fr); }
+    void Fields_Key(object s, KeyEventArgs e) { if (e.Key == Key.Enter) ReadFields(); }
+    void Fields_Lost(object s, KeyboardFocusChangedEventArgs e) => ReadFields();
+    void ReadFields()
+    {
+        if (_vente == null) return;
+        var next = _vente;
+        if (int.TryParse(NumBox.Text, out var n) && n > 0) next = next with { Num = n };
+        if (Text.TryDate(DateBox.Text, _year, _month, out var d) && d != null) next = next with { Date = d.Value };
+        bool changed = next != _vente;
+        _vente = next;
+        ShowFields();
+        if (changed) Render();
+    }
+
+    /// <summary>Le numéro de la deuxième facture est réservé quand elle est imprimée ou enregistrée.</summary>
+    void Reserve() { ReadFields(); if (_vente != null) App.Lab.SaveVente(_vente); }
+
+    void Pdf_Click(object s, RoutedEventArgs e)
+    {
+        ReadFields();
+        var dir = Directory.CreateDirectory(Path.Combine(App.DataDir, "Factures PDF", _year.ToString())).FullName;
+        var name = $"{App.Lab.Doctor(_id).Name} - {_year}-{_month:00} - {(_vente == null ? "facture" : $"facture N{_vente.Num:000}")}.pdf";
+        var dlg = new SaveFileDialog { InitialDirectory = dir, FileName = string.Concat(name.Split(Path.GetInvalidFileNameChars())), Filter = "PDF (*.pdf)|*.pdf" };
+        if (dlg.ShowDialog(this) != true) return;
+        try { Doc.GeneratePdf(dlg.FileName); }
+        catch (IOException) { Ask.Tell("PDF pas enregistré", "Ce PDF est ouvert dans un autre programme. Fermez-le, puis recommencez."); return; }
+        Reserve();
+        Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+        Close();
+    }
+
+    void Print_Click(object s, RoutedEventArgs e)
+    {
+        ReadFields();
+        var dlg = new PrintDialog();
+        dlg.PrintTicket.PageMediaSize = new PageMediaSize(PageMediaSizeName.ISOA4);
+        if (dlg.ShowDialog() != true) return;
+        const double w = 210 / 25.4 * 96, h = 297 / 25.4 * 96;
+        var fixedDoc = new FixedDocument();
+        fixedDoc.DocumentPaginator.PageSize = new Size(w, h);
+        foreach (var img in Images(300))
+        {
+            var page = new FixedPage { Width = w, Height = h };
+            page.Children.Add(new Image { Source = img, Width = w, Height = h, Stretch = Stretch.Fill });
+            fixedDoc.Pages.Add(new PageContent { Child = page });
+        }
+        dlg.PrintDocument(fixedDoc.DocumentPaginator, Title);
+        Reserve();
+        Close();
+    }
+}

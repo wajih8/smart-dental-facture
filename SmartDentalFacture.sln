@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{FBF8F6C3-1238-4B68-9829-1F215AFAD281}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "src\Core\Core.csproj", "{9C0BD121-2888-499B-98E1-1D184BD52B89}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App", "src\App\App.csproj", "{D4738EA9-7619-4ADF-88B1-4BCD0F699EFF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "tests\Tests.csproj", "{0441DCE2-06DF-4A92-98BC-5A475021ACE7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9C0BD121-2888-499B-98E1-1D184BD52B89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9C0BD121-2888-499B-98E1-1D184BD52B89}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9C0BD121-2888-499B-98E1-1D184BD52B89}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9C0BD121-2888-499B-98E1-1D184BD52B89}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4738EA9-7619-4ADF-88B1-4BCD0F699EFF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4738EA9-7619-4ADF-88B1-4BCD0F699EFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4738EA9-7619-4ADF-88B1-4BCD0F699EFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4738EA9-7619-4ADF-88B1-4BCD0F699EFF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0441DCE2-06DF-4A92-98BC-5A475021ACE7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0441DCE2-06DF-4A92-98BC-5A475021ACE7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0441DCE2-06DF-4A92-98BC-5A475021ACE7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0441DCE2-06DF-4A92-98BC-5A475021ACE7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{9C0BD121-2888-499B-98E1-1D184BD52B89} = {FBF8F6C3-1238-4B68-9829-1F215AFAD281}
+		{D4738EA9-7619-4ADF-88B1-4BCD0F699EFF} = {FBF8F6C3-1238-4B68-9829-1F215AFAD281}
+	EndGlobalSection
+EndGlobal

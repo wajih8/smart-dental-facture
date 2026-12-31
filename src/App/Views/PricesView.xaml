@@ -1,0 +1,42 @@
+<UserControl x:Class="SmartDental.App.Views.PricesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel Margin="32,26,32,16">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+      <TextBlock Text="Tarifs" Style="{StaticResource H1}"/>
+      <TextBlock Text="Un nouveau prix s'applique aux prochaines lignes. Les lignes déjà écrites gardent leur prix." Style="{StaticResource Small}" Margin="0,4,0,0"/>
+    </StackPanel>
+    <Border DockPanel.Dock="Left" Style="{StaticResource Panel}" Width="280" Padding="6">
+      <ListBox x:Name="Who" Foreground="{StaticResource Ink}" BorderThickness="0" Background="Transparent" SelectionChanged="Who_Changed" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Tarif de">
+        <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="B" CornerRadius="6" Padding="12,9" Background="Transparent"><ContentPresenter/></Border>
+          <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Bg}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource AccentSoft}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+    <Border Style="{StaticResource Panel}" Margin="16,0,0,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="20,16,20,10"><TextBlock x:Name="WhoTitle" Style="{StaticResource H2}" FontSize="18"/><TextBlock x:Name="WhoHint" Style="{StaticResource Small}" Margin="0,3,0,0"/></StackPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="20,14">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="10,0,0,0" Click="Add_Click"><TextBlock Text="+  Ajouter" Style="{StaticResource BtnText}"/></Button>
+            <TextBox x:Name="NewPrice" DockPanel.Dock="Right" Width="110" Margin="10,0,0,0" TextAlignment="Right" KeyDown="New_Key" AutomationProperties.Name="Prix du nouveau travail"/>
+            <TextBlock DockPanel.Dock="Right" Text="Prix" VerticalAlignment="Center" Margin="14,0,0,0"/>
+            <TextBlock DockPanel.Dock="Left" Text="Nouveau travail" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBox x:Name="NewName" KeyDown="New_Key" AutomationProperties.Name="Nom du nouveau travail"/>
+          </DockPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="List" Focusable="False" Margin="20,0">
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,6"><DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Click="Remove_Click" Visibility="{Binding RemoveVisibility}" ToolTip="Enlever ce travail de la liste" AutomationProperties.Name="Enlever"><TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" Foreground="{StaticResource Muted}"/></Button>
+                <TextBlock DockPanel.Dock="Right" Text="DT" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                <TextBox DockPanel.Dock="Right" Width="110" TextAlignment="Right" Text="{Binding Price}" KeyDown="Price_Key" AutomationProperties.Name="{Binding Name}"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+              </DockPanel></Border>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </DockPanel>
+</UserControl>

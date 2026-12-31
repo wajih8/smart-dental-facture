@@ -1,0 +1,9 @@
+bin/
+obj/
+dist/
+# données réelles du laboratoire : jamais sur GitHub
+seed/
+data/
+*.xlsx
+*.xlsm
+*.pdf

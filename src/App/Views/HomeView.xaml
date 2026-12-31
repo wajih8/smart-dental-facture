@@ -1,0 +1,37 @@
+<UserControl x:Class="SmartDental.App.Views.HomeView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel Margin="32,26,32,0">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+      <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="Add_Click"><TextBlock Style="{StaticResource BtnText}" Text="+  Nouveau docteur"/></Button>
+      <Grid DockPanel.Dock="Right" Width="260" Margin="0,0,12,0">
+        <TextBox x:Name="Search" TextChanged="Search_Changed" AutomationProperties.Name="Chercher un docteur"/>
+        <TextBlock x:Name="Hint" Text="Chercher un docteur" Style="{StaticResource Small}" Margin="11,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+      </Grid>
+      <TextBlock Text="Choisissez un docteur" Style="{StaticResource H1}"/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <ItemsControl x:Name="Cards" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate>
+          <Grid Width="296" Height="138" Margin="0,0,16,16">
+            <Button Style="{StaticResource CardButton}" Click="Card_Click" AutomationProperties.Name="{Binding Name}">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Bottom">
+                  <Border DockPanel.Dock="Right" Background="{StaticResource WarnSoft}" CornerRadius="10" Padding="9,3" Visibility="{Binding HeldVisibility}"><TextBlock Text="{Binding Held}" FontSize="13" Foreground="{StaticResource Warn}"/></Border>
+                  <TextBlock Text="{Binding Total}" FontSize="14" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="22" Background="{StaticResource AccentSoft}" VerticalAlignment="Top" Margin="0,0,12,0">
+                  <TextBlock Text="{Binding Initials}" Foreground="{StaticResource AccentDark}" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Margin="0,1,22,0">
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource H2}" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding City}" Style="{StaticResource Small}"/>
+                </StackPanel>
+              </DockPanel>
+            </Button>
+            <Button Style="{StaticResource Ghost}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6" Click="Edit_Click" ToolTip="Modifier le docteur" AutomationProperties.Name="Modifier"><TextBlock Style="{StaticResource Icon}" Text="&#xE70F;" Foreground="{StaticResource Muted}"/></Button>
+          </Grid>
+        </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

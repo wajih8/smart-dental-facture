@@ -1,0 +1,51 @@
+<UserControl x:Class="SmartDental.App.Views.DoctorView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style x:Key="YearSlider" TargetType="Slider">
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+        <Grid Height="36" Background="Transparent">
+          <Border Height="6" CornerRadius="3" Background="{StaticResource Line}" Margin="12,0"/>
+          <TickBar Placement="Bottom" Height="8" VerticalAlignment="Bottom" Fill="#A9BAC7" ReservedSpace="26" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" TickFrequency="1"/>
+          <Track x:Name="PART_Track">
+            <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+            <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+            <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Width="26" Height="26" Fill="{StaticResource Accent}" Stroke="White" StrokeThickness="4" Cursor="Hand"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+          </Track>
+        </Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="32,20,32,32" MaxWidth="1080">
+      <StackPanel Orientation="Horizontal" Margin="-8,0,0,16">
+        <Button Style="{StaticResource Ghost}" Click="Back_Click" ToolTip="Retour aux docteurs" AutomationProperties.Name="Retour"><TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" FontSize="16"/></Button>
+        <TextBlock x:Name="Title" Style="{StaticResource H1}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+      </StackPanel>
+      <Border Style="{StaticResource Panel}" Padding="24,18">
+        <DockPanel>
+          <Button x:Name="AddYear" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="24,0,0,0" Click="AddYear_Click"/>
+          <StackPanel DockPanel.Dock="Left" Width="150">
+            <TextBlock x:Name="YearText" FontSize="40" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+            <TextBlock x:Name="YearTotal" Style="{StaticResource Small}"/>
+          </StackPanel>
+          <StackPanel VerticalAlignment="Center">
+            <Slider x:Name="Years" Style="{StaticResource YearSlider}" TickFrequency="1" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" ValueChanged="Years_Changed" AutomationProperties.Name="Année"/>
+            <DockPanel Margin="4,2,4,0"><TextBlock x:Name="MaxYear" DockPanel.Dock="Right" Style="{StaticResource Small}"/><TextBlock x:Name="MinYear" Style="{StaticResource Small}"/></DockPanel>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <TextBlock Text="Choisissez le mois" Style="{StaticResource H2}" Margin="0,26,0,12"/>
+      <ItemsControl x:Name="Months" Focusable="False" Margin="0,0,-14,0">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate>
+          <Button Style="{StaticResource CardButton}" Height="96" Margin="0,0,14,14" Click="Month_Click" AutomationProperties.Name="{Binding Name}" BorderBrush="{Binding Border}">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="{Binding Name}" Style="{StaticResource H2}"/>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding Held}" Foreground="{StaticResource Warn}" FontSize="13" VerticalAlignment="Bottom"/>
+              <TextBlock Text="{Binding Total}" Style="{StaticResource Small}" FontSize="14" VerticalAlignment="Bottom"/>
+            </DockPanel>
+          </Button>
+        </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
