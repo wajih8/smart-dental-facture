@@ -1,0 +1,27 @@
+name: Construire le programme
+
+# Se lance à la main : onglet Actions > Construire le programme > Run workflow
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - name: Tests
+        run: dotnet test tests
+      - name: Construire le .exe
+        run: dotnet publish src/App -c Release -o dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Smart Dental Facture
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
