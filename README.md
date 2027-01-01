@@ -11,6 +11,7 @@ Programme Windows (.NET 8, WPF, SQLite) pour un laboratoire de prothèse dentair
   (résine : 1re dent + dents suppl. ; Flexite : par tranche ; Stilitte : base + dents). On peut aussi écrire « PPA < 6 dents ».
 - Fiche déchirée : « Annulé ». Fiche utilisée mais pas reçue : « En attente », puis facturée dans le mois où elle arrive.
 - Deux factures : complète (toutes les fiches) et deuxième facture (lignes choisies avec « + »), en PDF, en Excel ou à l'imprimante. Le client de la deuxième peut être « Docteur passager » ou un autre nom.
+- Tableau de bord : revenu par mois, par docteur et par travail, nombre de pièces par travail chaque mois (Zircone, CCM…), avances, tarifs comparés et prix facturés hors tarif.
 - Import d'un classeur Excel du laboratoire (Réglages) : ajoute ce qui manque, sans rien remplacer ni compter deux fois.
 
 ## Construire

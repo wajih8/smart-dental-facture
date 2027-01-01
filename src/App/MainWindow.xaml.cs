@@ -34,6 +34,7 @@ public partial class MainWindow : Window
     public void ShowMonth(long id, int year, int month) => Show(new MonthView(id, year, month), TabHome);
 
     void Home_Click(object s, RoutedEventArgs e) => ShowHome();
+    void Stats_Click(object s, RoutedEventArgs e) => Show(new DashboardView(), TabStats);
     void Prices_Click(object s, RoutedEventArgs e) => Show(new PricesView(), TabPrices);
     void Settings_Click(object s, RoutedEventArgs e) => Show(new SettingsView(), TabSettings);
 

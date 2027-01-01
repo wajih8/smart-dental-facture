@@ -7,6 +7,7 @@
       <DockPanel Margin="24,0">
         <Image Source="Assets/logo.png" Height="44" Margin="0,0,24,0" RenderOptions.BitmapScalingMode="HighQuality"/>
         <RadioButton x:Name="TabHome" Style="{StaticResource Tab}" Content="Docteurs" Click="Home_Click"/>
+        <RadioButton x:Name="TabStats" Style="{StaticResource Tab}" Content="Tableau de bord" Click="Stats_Click"/>
         <RadioButton x:Name="TabPrices" Style="{StaticResource Tab}" Content="Tarifs" Click="Prices_Click"/>
         <RadioButton x:Name="TabSettings" Style="{StaticResource Tab}" Content="Réglages" Click="Settings_Click"/>
         <Grid/>
