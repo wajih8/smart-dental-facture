@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using SmartDental.Core;
+using static SmartDental.App.Views.Ui;
 
 namespace SmartDental.App.Views;
 
@@ -27,22 +28,6 @@ public sealed class DashboardView : UserControl
         Draw();
     }
 
-    static Brush R(string k) => (Brush)Application.Current.FindResource(k);
-    static Style St(object k) => (Style)Application.Current.FindResource(k);
-    static readonly Brush Pale = Frozen("#A5D0D4");
-    static Brush Frozen(string c) { var b = (Brush)new BrushConverter().ConvertFromInvariantString(c)!; b.Freeze(); return b; }
-    static string Dt(decimal v) => Text.Money(Math.Round(v)) + " DT";
-    static TextBlock T(string text, string? style = null) { var t = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }; if (style != null) t.Style = St(style); return t; }
-    static T At<T>(T e, int col, int row = 0) where T : UIElement { Grid.SetColumn(e, col); Grid.SetRow(e, row); return e; }
-    static Border Panel(UIElement child, Thickness? margin = null) => new() { Style = St("Panel"), Padding = new Thickness(20, 16, 20, 18), Margin = margin ?? new Thickness(0, 0, 0, 16), Child = child };
-    static StackPanel Titled(string title, string? hint, UIElement body)
-    {
-        var s = new StackPanel { Children = { T(title, "H2") } };
-        if (hint != null) s.Children.Add(new TextBlock { Text = hint, Style = St("Small"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
-        s.Children.Add(new Border { Margin = new Thickness(0, 12, 0, 0), Child = body });
-        return s;
-    }
-
     // la page est redessinée sans remonter en haut
     void Set(Action change) { double y = _scroll.VerticalOffset; change(); Draw(); _scroll.UpdateLayout(); _scroll.ScrollToVerticalOffset(y); }
 
@@ -53,18 +38,18 @@ public sealed class DashboardView : UserControl
         var page = new StackPanel { Margin = new Thickness(32, 24, 32, 16) };
         page.Children.Add(Filters(s));
         page.Children.Add(Tiles(s));
-        page.Children.Add(Panel(Titled($"Revenu par mois, {year}", "Montant facturé. Cliquez un mois pour voir son détail.", MonthBars(s, s.Months, "DT", m => _month = m))));
-        page.Children.Add(Panel(Titled($"Nombre de pièces par travail, {year}", "Combien de Zircone, CCM, CIV… chaque mois, d'après les quantités des fiches. Choisissez un travail. Une PPA compte pour 1.", Counts(s))));
+        page.Children.Add(Card(Titled($"Revenu par mois, {year}", "Montant facturé. Cliquez un mois pour voir son détail.", MonthBars(s, s.Months, "DT", m => _month = m))));
+        page.Children.Add(Card(Titled($"Nombre de pièces par travail, {year}", "Combien de Zircone, CCM, CIV… chaque mois, d'après les quantités des fiches. Choisissez un travail. Une PPA compte pour 1.", Counts(s))));
         var two = new Grid();
         two.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
         two.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
         two.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
-        two.Children.Add(At(Panel(Titled("Par docteur", "Cliquez un docteur pour filtrer.", DoctorBars(s))), 0));
-        two.Children.Add(At(Panel(Titled("Par travail", "Prix facturés à l'unité : moyenne, et du plus bas au plus haut.", WorkTable(s))), 2));
+        two.Children.Add(At(Card(Titled("Par docteur", "Cliquez un docteur pour filtrer.", DoctorBars(s))), 0));
+        two.Children.Add(At(Card(Titled("Par travail", "Prix facturés à l'unité : moyenne, et du plus bas au plus haut.", WorkTable(s))), 2));
         page.Children.Add(two);
-        page.Children.Add(Panel(Titled($"Mois par docteur, {year}", "Cliquez un montant pour ouvrir le mois.", Matrix(s))));
-        page.Children.Add(Panel(Titled("Tarifs par docteur", "Prix actuels en DT, à changer dans l'onglet Tarifs. En gris : tarif général.", Prices())));
-        if (s.Gaps.Count > 0) page.Children.Add(Panel(Titled("Prix facturé différent du tarif", "Lignes dont le prix n'est pas celui des tarifs actuels.", Gaps(s))));
+        page.Children.Add(Card(Titled($"Mois par docteur, {year}", "Cliquez un montant pour ouvrir le mois.", Matrix(s))));
+        page.Children.Add(Card(Titled("Tarifs par docteur", "Prix actuels en DT, à changer dans l'onglet Tarifs. En gris : tarif général.", Prices())));
+        if (s.Gaps.Count > 0) page.Children.Add(Card(Titled("Prix facturé différent du tarif", "Lignes dont le prix n'est pas celui des tarifs actuels.", Gaps(s))));
         _scroll.Content = page;
     }
 
@@ -105,9 +90,7 @@ public sealed class DashboardView : UserControl
     UIElement Tiles(Stats s)
     {
         var g = new UniformGrid { Rows = 1, Margin = new Thickness(0, 0, -16, 0) };
-        void Tile(string label, string value, string note, bool strong = false) => g.Children.Add(Panel(new StackPanel { Children = {
-            T(label, "Small"), new TextBlock { Text = value, FontSize = 25, FontWeight = FontWeights.SemiBold, Foreground = R(strong ? "Accent" : "Ink"), Margin = new Thickness(0, 3, 0, 2) },
-            new TextBlock { Text = note, Style = St("Small"), FontSize = 12, TextWrapping = TextWrapping.Wrap } } }, new Thickness(0, 0, 16, 16)));
+        void Tile(string label, string value, string note, bool strong = false) => g.Children.Add(Ui.Tile(label, value, note, strong ? "Accent" : "Ink"));
         var beforeName = s.Month is { } m ? Text.Period(m == 1 ? s.Year - 1 : s.Year, m == 1 ? 12 : m - 1) : (s.Year - 1).ToString();
         Tile("Total facturé", Dt(s.Total), s.Before == 0 ? " " : $"{beforeName} : {Dt(s.Before)}", true);
         Tile("Moyenne par mois", Dt(s.Average), $"mois avec des factures, {s.Year}");
@@ -168,7 +151,7 @@ public sealed class DashboardView : UserControl
             new System.Windows.Documents.Run($"  en {Text.Period(s.Year, month).ToLower(Text.Fr)},  {Text.Number(chosen.Total)} sur l'année") { Foreground = R("Muted") } } });
         box.Children.Add(MonthBars(s, chosen.Months, "pièces", m => _month = m));
 
-        var rows = s.Counts.Select(c => ((UIElement[])[Label(c.Name, c == chosen), .. c.Months.Select((v, i) =>
+        var rows = s.Counts.Select(c => ((UIElement[])[Cut(c.Name, c == chosen), .. c.Months.Select((v, i) =>
         {
             var t = Right(v == 0 ? "–" : Text.Number(v), s.Month == i + 1);
             if (v == 0) t.Foreground = R("Muted");
@@ -180,27 +163,6 @@ public sealed class DashboardView : UserControl
 
     static readonly string[] MonthHeads = ["Janv", "Févr", "Mars", "Avr", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
 
-    static Grid Cols(params GridLength[] widths)
-    {
-        var g = new Grid();
-        foreach (var w in widths) g.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
-        return g;
-    }
-    static GridLength Px(double v) => new(v);
-    static GridLength Star(double v) => new(v, GridUnitType.Star);
-
-    /// <summary>Barre horizontale qui suit la largeur de sa colonne.</summary>
-    static UIElement Bar(decimal v, decimal max, Brush color)
-    {
-        double part = max <= 0 ? 0 : Math.Clamp((double)(v / max), 0, 1);
-        var g = Cols(Star(part), Star(1 - part));
-        g.Children.Add(new Border { Height = 12, MinWidth = v > 0 ? 3 : 0, Background = color, CornerRadius = new CornerRadius(0, 4, 4, 0) });
-        g.VerticalAlignment = VerticalAlignment.Center;
-        g.Margin = new Thickness(0, 0, 10, 0);
-        return g;
-    }
-    static TextBlock Right(string text, bool strong = false) => new() { Text = text, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal };
-    static TextBlock Head(string text, bool right = true) => new() { Text = text, Style = St("Small"), FontSize = 12, TextAlignment = right ? TextAlignment.Right : TextAlignment.Left, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom };
     static UIElement Nothing() => new TextBlock { Text = "Aucun montant pour ce choix.", Style = St("Small") };
 
     // ------------------------------------------------------------ docteurs
@@ -246,21 +208,6 @@ public sealed class DashboardView : UserControl
     }
 
     // ------------------------------------------------------------ tableaux
-    static UIElement Table(string[] heads, double first, double minWidth, IEnumerable<(UIElement[] Cells, bool Strong)> rows)
-    {
-        var list = new StackPanel { MinWidth = minWidth };
-        void Row(UIElement[] cells, bool line, bool strong)
-        {
-            var g = Cols([Px(first), .. Enumerable.Repeat(Star(1), heads.Length - 1)]);
-            for (int i = 0; i < cells.Length; i++) g.Children.Add(At(cells[i], i));
-            list.Children.Add(new Border { BorderBrush = R("Line"), BorderThickness = new Thickness(0, line ? 1 : 0, 0, 0), Background = strong ? R("AccentSoft") : Brushes.Transparent, Padding = new Thickness(6, 6, 6, 6), Child = g });
-        }
-        Row(heads.Select((h, i) => (UIElement)Head(h, i > 0)).ToArray(), false, false);
-        foreach (var (cells, strong) in rows) Row(cells, true, strong);
-        return list;
-    }
-    static TextBlock Label(string n, bool strong = false) => new() { Text = n, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal, ToolTip = n };
-
     UIElement Matrix(Stats s)
     {
         if (s.Doctors.Count == 0) return Nothing();
@@ -272,9 +219,9 @@ public sealed class DashboardView : UserControl
             b.Click += (_, _) => MainWindow.Current.ShowMonth(d.Id, s.Year, month);
             return b;
         }
-        var rows = s.Doctors.OrderByDescending(d => d.Months.Sum()).Select(d => ((UIElement[])[Label(d.Doctor.Name), .. d.Months.Select((v, i) => Cell(d.Doctor, i + 1, v)), Right(Text.Money(Math.Round(d.Months.Sum())), true)], false)).ToList();
+        var rows = s.Doctors.OrderByDescending(d => d.Months.Sum()).Select(d => ((UIElement[])[Cut(d.Doctor.Name), .. d.Months.Select((v, i) => Cell(d.Doctor, i + 1, v)), Right(Text.Money(Math.Round(d.Months.Sum())), true)], false)).ToList();
         var sums = Enumerable.Range(0, 12).Select(i => s.Doctors.Sum(d => d.Months[i])).ToList();
-        rows.Add(([Label("Total", true), .. sums.Select(v => Right(v == 0 ? "–" : Text.Money(Math.Round(v)), true)), Right(Text.Money(Math.Round(sums.Sum())), true)], true));
+        rows.Add(([Cut("Total", true), .. sums.Select(v => Right(v == 0 ? "–" : Text.Money(Math.Round(v)), true)), Right(Text.Money(Math.Round(sums.Sum())), true)], true));
         return Table(["Docteur", .. MonthHeads, "Total"], 170, 0, rows);
     }
 
@@ -285,7 +232,7 @@ public sealed class DashboardView : UserControl
         var skip = Ppa.FlexTiers.Skip(1).SelectMany(t => t.Names).ToHashSet();   // une seule tranche Flexite, pour garder la place
         var types = lab.Types.Where(t => !skip.Contains(t.Name)).Select((t, i) => (t, i, n: lab.Doctors.Count(d => lab.PriceFor(d.Id, t) != null))).Where(x => x.n > 0).OrderByDescending(x => x.n).ThenBy(x => x.i).Take(14).OrderBy(x => x.i).Select(x => x.t).ToList();
         if (types.Count == 0 || lab.Doctors.Count == 0) return new TextBlock { Text = "Aucun prix pour le moment.", Style = St("Small") };
-        var rows = lab.Doctors.Where(d => _doctor == null || d.Id == _doctor).OrderBy(d => Text.Norm(d.Name)).Select(d => ((UIElement[])[Label(d.Name), .. types.Select(t =>
+        var rows = lab.Doctors.Where(d => _doctor == null || d.Id == _doctor).OrderBy(d => Text.Norm(d.Name)).Select(d => ((UIElement[])[Cut(d.Name), .. types.Select(t =>
         {
             var c = Right(lab.PriceFor(d.Id, t) is { } p ? Text.Number(p) : "–");
             if (!d.Prices.ContainsKey(t.Id)) c.Foreground = R("Muted");
@@ -298,7 +245,7 @@ public sealed class DashboardView : UserControl
     {
         const int Max = 20;
         var box = new StackPanel { Children = { Table(["Docteur", "Travail", "Tarif (DT)", "Facturé (DT)", "Écart", "Lignes"], 230, 0, s.Gaps.Take(Max).Select(g =>
-            ((UIElement[])[Label(g.Doctor.Name), Right(g.Work), Right(Text.Number(g.Tariff)), Right(Text.Number(g.Charged), true), Right((g.Charged > g.Tariff ? "+" : "–") + Text.Number(Math.Abs(g.Charged - g.Tariff))), Right(g.Lines.ToString())], false))) } };
+            ((UIElement[])[Cut(g.Doctor.Name), Right(g.Work), Right(Text.Number(g.Tariff)), Right(Text.Number(g.Charged), true), Right((g.Charged > g.Tariff ? "+" : "–") + Text.Number(Math.Abs(g.Charged - g.Tariff))), Right(g.Lines.ToString())], false))) } };
         if (s.Gaps.Count > Max) box.Children.Add(new TextBlock { Text = $"et {s.Gaps.Count - Max} autres.", Style = St("Small"), Margin = new Thickness(6, 8, 0, 0) });
         return box;
     }

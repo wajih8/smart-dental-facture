@@ -5,7 +5,7 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button Click="Print_Click" AutomationProperties.Name="Imprimer"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE749;" Margin="0,0,9,0"/><TextBlock Text="Imprimer" Style="{StaticResource BtnText}"/></StackPanel></Button>
-          <Button Margin="10,0,0,0" Click="Excel_Click" AutomationProperties.Name="Enregistrer en Excel"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9F9;" Margin="0,0,9,0"/><TextBlock Text="Excel" Style="{StaticResource BtnText}"/></StackPanel></Button>
+          <Button Margin="10,0,0,0" x:Name="ExcelBtn" Click="Excel_Click" AutomationProperties.Name="Enregistrer en Excel"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9F9;" Margin="0,0,9,0"/><TextBlock Text="Excel" Style="{StaticResource BtnText}"/></StackPanel></Button>
           <Button Style="{StaticResource Primary}" Margin="10,0,0,0" Click="Pdf_Click" AutomationProperties.Name="Enregistrer en PDF"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xEA90;" Margin="0,0,9,0"/><TextBlock Text="PDF" Style="{StaticResource BtnText}"/></StackPanel></Button>
         </StackPanel>
         <StackPanel x:Name="Fields" Orientation="Horizontal">

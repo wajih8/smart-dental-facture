@@ -21,6 +21,8 @@ public sealed partial class Lab : IDisposable
     public List<Doctor> Doctors { get; }
     public List<WorkType> Types { get; }
     public IReadOnlyList<Line> Lines => _lines;
+    /// <summary>Matières premières : fournisseurs, achats, consommation, bons de commande.</summary>
+    public Stock Stock { get; }
 
     public Lab(string path, int currentYear)
     {
@@ -45,6 +47,7 @@ public sealed partial class Lab : IDisposable
         _avances = _db.Query("SELECT doctor_id, year, month, label, amount FROM avances ORDER BY id", r => ((r.GetInt64(0), r.GetInt32(1), r.GetInt32(2)), new Avance(r.GetString(3), Store.Dec(r, 4)!.Value)))
             .GroupBy(x => x.Item1).ToDictionary(g => g.Key, g => g.Select(x => x.Item2).ToList());
         _ventes = _db.Query("SELECT doctor_id, year, month, num, date, client FROM ventes", r => new Vente(r.GetInt64(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), Store.Day(r, 4)!.Value, r.GetString(5)));
+        Stock = new Stock(_db, this);
     }
 
     public void Dispose() => _db.Dispose();

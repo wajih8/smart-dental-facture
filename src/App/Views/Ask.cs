@@ -15,7 +15,7 @@ public class Ask : Window
     public Ask(string title, string? message = null, double width = 460)
     {
         Title = title;
-        Owner = MainWindow.Current;
+        Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? MainWindow.Current;   // une question peut venir d'une autre petite fenêtre
         Width = width;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -29,7 +29,7 @@ public class Ask : Window
         Content = new StackPanel { Children = { Body } };
         Body.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("H2"), FontSize = 18, TextWrapping = TextWrapping.Wrap });
         if (message != null) Body.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), LineHeight = 21 });
-        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
+        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape && e.Source is not (ComboBox { IsDropDownOpen: true } or ComboBoxItem)) Close(); };
     }
 
     public Button AddButton(string text, int choice, bool primary = false, Func<bool>? validate = null)

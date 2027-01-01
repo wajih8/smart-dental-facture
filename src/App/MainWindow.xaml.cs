@@ -15,6 +15,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         Application.Current.MainWindow = this;
         _toast.Tick += (_, _) => { _toast.Stop(); ToastBox.Visibility = Visibility.Collapsed; };
+        UpdateStockAlert();
         ShowHome();
         if (SystemParameters.WorkArea.Width < 1400) WindowState = WindowState.Maximized;
     }
@@ -36,7 +37,16 @@ public partial class MainWindow : Window
     void Home_Click(object s, RoutedEventArgs e) => ShowHome();
     void Stats_Click(object s, RoutedEventArgs e) => Show(new DashboardView(), TabStats);
     void Prices_Click(object s, RoutedEventArgs e) => Show(new PricesView(), TabPrices);
+    void Stock_Click(object s, RoutedEventArgs e) => Show(new StockView(), TabStock);
     void Settings_Click(object s, RoutedEventArgs e) => Show(new SettingsView(), TabSettings);
+
+    /// <summary>Le nombre de matières à commander est visible depuis tous les écrans.</summary>
+    public void UpdateStockAlert()
+    {
+        int n = App.Lab.Stock.Needs().Count;
+        TabStock.Content = n == 0 ? "Stock" : $"Stock ({n})";
+        TabStock.ToolTip = n == 0 ? null : n == 1 ? "1 matière à commander" : $"{n} matières à commander";
+    }
 
     public void Toast(string text)
     {

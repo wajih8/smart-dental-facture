@@ -9,6 +9,7 @@
         <RadioButton x:Name="TabHome" Style="{StaticResource Tab}" Content="Docteurs" Click="Home_Click"/>
         <RadioButton x:Name="TabStats" Style="{StaticResource Tab}" Content="Tableau de bord" Click="Stats_Click"/>
         <RadioButton x:Name="TabPrices" Style="{StaticResource Tab}" Content="Tarifs" Click="Prices_Click"/>
+        <RadioButton x:Name="TabStock" Style="{StaticResource Tab}" Content="Stock" Click="Stock_Click"/>
         <RadioButton x:Name="TabSettings" Style="{StaticResource Tab}" Content="Réglages" Click="Settings_Click"/>
         <Grid/>
       </DockPanel>

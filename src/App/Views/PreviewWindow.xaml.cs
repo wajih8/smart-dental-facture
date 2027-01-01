@@ -22,6 +22,7 @@ public partial class PreviewWindow : Window
     readonly long _id;
     readonly int _year, _month;
     Vente? _vente;
+    readonly Order? _order;
 
     public PreviewWindow(long id, int year, int month, bool second)
     {
@@ -40,7 +41,19 @@ public partial class PreviewWindow : Window
         Render();
     }
 
-    Document Doc => _vente == null ? FactureDoc.Full(_id, _year, _month) : FactureDoc.Second(_vente);
+    /// <summary>Aperçu d'un bon de commande.</summary>
+    public PreviewWindow(Order order)
+    {
+        (_order, _year, _month) = (order, order.Year, order.Date.Month);
+        InitializeComponent();
+        Owner = MainWindow.Current;
+        Title = "Bon de commande N° " + order.Name;
+        Fields.Visibility = Visibility.Hidden;
+        ClientBar.Visibility = ExcelBtn.Visibility = Visibility.Collapsed;
+        Render();
+    }
+
+    Document Doc => _order != null ? FactureDoc.Order(_order) : _vente == null ? FactureDoc.Full(_id, _year, _month) : FactureDoc.Second(_vente);
 
     static BitmapImage Bitmap(byte[] png)
     {
@@ -98,7 +111,7 @@ public partial class PreviewWindow : Window
     /// <summary>Le numéro de la deuxième facture est réservé quand elle est imprimée ou enregistrée.</summary>
     void Reserve() { ReadFields(); if (_vente != null) App.Lab.SaveVente(_vente); }
 
-    void Pdf_Click(object s, RoutedEventArgs e) => SaveAs("pdf", "PDF (*.pdf)|*.pdf", "Factures PDF", path => Doc.GeneratePdf(path));
+    void Pdf_Click(object s, RoutedEventArgs e) => SaveAs("pdf", "PDF (*.pdf)|*.pdf", _order == null ? "Factures PDF" : "Bons de commande", path => Doc.GeneratePdf(path));
     void Excel_Click(object s, RoutedEventArgs e) => SaveAs("xlsx", "Excel (*.xlsx)|*.xlsx", "Factures Excel", path =>
     {
         using var m = new MemoryStream();
@@ -110,7 +123,7 @@ public partial class PreviewWindow : Window
     {
         ReadFields();
         var dir = Directory.CreateDirectory(Path.Combine(App.DataDir, folder, _year.ToString())).FullName;
-        var name = $"{App.Lab.Doctor(_id).Name} - {_year}-{_month:00} - {(_vente == null ? "facture" : $"facture N{_vente.Num:000}")}.{ext}";
+        var name = _order != null ? $"Bon de commande {_order.Year}-{_order.Num:000}{(_order.SupplierId is { } to ? " - " + App.Lab.Stock.SupplierName(to) : "")}.{ext}" : $"{App.Lab.Doctor(_id).Name} - {_year}-{_month:00} - {(_vente == null ? "facture" : $"facture N{_vente.Num:000}")}.{ext}";
         var dlg = new SaveFileDialog { InitialDirectory = dir, FileName = string.Concat(name.Split(Path.GetInvalidFileNameChars())), Filter = filter };
         if (dlg.ShowDialog(this) != true) return;
         try { write(dlg.FileName); }

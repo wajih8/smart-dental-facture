@@ -34,13 +34,27 @@ public sealed class Store : IDisposable
                 year INTEGER NOT NULL, month INTEGER NOT NULL, label TEXT NOT NULL, amount TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS ventes(doctor_id INTEGER NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
                 year INTEGER NOT NULL, month INTEGER NOT NULL, num INTEGER NOT NULL, date TEXT NOT NULL, PRIMARY KEY(doctor_id, year, month));
+
+            CREATE TABLE IF NOT EXISTS suppliers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', archived INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS materials(id INTEGER PRIMARY KEY, name TEXT NOT NULL, unit TEXT NOT NULL, min_qty TEXT NOT NULL DEFAULT '2',
+                supplier_id INTEGER REFERENCES suppliers(id), archived INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, year INTEGER NOT NULL, num INTEGER NOT NULL, date TEXT NOT NULL,
+                supplier_id INTEGER REFERENCES suppliers(id), note TEXT NOT NULL DEFAULT '', state INTEGER NOT NULL DEFAULT 0, UNIQUE(year, num));
+            CREATE TABLE IF NOT EXISTS order_lines(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), material_id INTEGER NOT NULL REFERENCES materials(id), qty TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS purchases(id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL REFERENCES suppliers(id), ref TEXT NOT NULL, date TEXT NOT NULL,
+                order_id INTEGER REFERENCES orders(id), cancelled INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS lots(id INTEGER PRIMARY KEY, material_id INTEGER NOT NULL REFERENCES materials(id), supplier_id INTEGER REFERENCES suppliers(id),
+                purchase_id INTEGER REFERENCES purchases(id), date TEXT NOT NULL, qty TEXT NOT NULL, price TEXT, vat TEXT NOT NULL DEFAULT '0');
+            CREATE TABLE IF NOT EXISTS uses(id INTEGER PRIMARY KEY, material_id INTEGER NOT NULL REFERENCES materials(id), date TEXT NOT NULL,
+                is_fix INTEGER NOT NULL DEFAULT 0, cancelled INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS use_lots(use_id INTEGER NOT NULL REFERENCES uses(id), lot_id INTEGER NOT NULL REFERENCES lots(id), qty TEXT NOT NULL, PRIMARY KEY(use_id, lot_id));
             """);
         AddColumn("lines", "ppa", "INTEGER NOT NULL DEFAULT 0");
         AddColumn("lines", "ppa_up", "INTEGER NOT NULL DEFAULT 0");
         AddColumn("lines", "ppa_low", "INTEGER NOT NULL DEFAULT 0");
         AddColumn("doctors", "phone", "TEXT NOT NULL DEFAULT ''");
         AddColumn("ventes", "client", "TEXT NOT NULL DEFAULT ''");
-        Exec("PRAGMA user_version = 2");
+        Exec("PRAGMA user_version = 3");
     }
 
     /// <summary>Les fichiers des anciennes versions reçoivent les nouvelles colonnes, sans toucher aux données.</summary>

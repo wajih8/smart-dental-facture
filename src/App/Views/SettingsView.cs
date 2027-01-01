@@ -25,6 +25,8 @@ public sealed class SettingsView : UserControl
         Field("Responsable du laboratoire", "owner");
         Field("Matricule fiscal (MF)", "mf");
         Field("Timbre fiscal de la deuxième facture (DT)", "timbre", "1", s => Text.TryAmount(s, out var v) && v >= 0 ? (v ?? 0).ToString(CultureInfo.InvariantCulture) : null);
+        Head("Achats de matières");
+        Field("Taux de TVA en %, séparés par « ; » (le premier est proposé d'abord)", "vat", "19;13;7;0", s => Stock.ParseRates(s) is { } r ? string.Join(";", r.Select(x => x.ToString(CultureInfo.InvariantCulture))) : null);
         Head("Carnets");
         Field("Nombre de carnets par an (50 fiches chacun)", "books", "60", s => int.TryParse(s, out var n) && n is > 0 and <= 400 ? n.ToString(CultureInfo.InvariantCulture) : null);
         Head("Importer depuis Excel");
@@ -107,7 +109,7 @@ public sealed class SettingsView : UserControl
 
     void Field(string label, string key, string fallback = "", Func<string, string?>? check = null)
     {
-        var box = new TextBox { Text = App.Lab.Setting(key, fallback).Replace('.', key == "timbre" ? ',' : '.'), Width = 230 };
+        var box = new TextBox { Text = App.Lab.Setting(key, fallback).Replace('.', key is "timbre" or "vat" ? ',' : '.'), Width = 230 };
         AutomationProperties.SetName(box, label);
         box.LostKeyboardFocus += (_, _) =>
         {

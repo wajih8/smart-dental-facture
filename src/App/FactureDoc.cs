@@ -7,7 +7,7 @@ using SmartDental.Core;
 
 namespace SmartDental.App;
 
-/// <summary>Les deux factures. Le même document sert à l'aperçu, au PDF et à l'impression.</summary>
+/// <summary>Les deux factures et le bon de commande. Le même document sert à l'aperçu, au PDF et à l'impression.</summary>
 public static class FactureDoc
 {
     const string Ink = "#22384F", Muted = "#5F7386", Rule = "#C9D4DC", Accent = "#14808A", Soft = "#E8F5F6";
@@ -142,6 +142,47 @@ public static class FactureDoc
                     Sum(c, "Total", net + timbre, true);
                 });
                 end.Item().PaddingTop(26).Text($"Arrêtée la présente facture à la somme de {Core.Text.Dinars(net + timbre)}.");
+                end.Item().PaddingTop(30).AlignRight().Text("Cachet et signature").FontColor(Muted);
+            });
+        }, true);
+    }
+
+    /// <summary>Bon de commande : matières et quantités seulement, jamais de prix. Un bon global dit le fournisseur habituel de chaque matière.</summary>
+    public static Document Order(Order o)
+    {
+        var stock = App.Lab.Stock;
+        var to = o.SupplierId is { } id ? stock.Supplier(id) : null;
+        return Page(col =>
+        {
+            col.Item().PaddingTop(6).AlignCenter().Text($"Bon de commande N° {o.Name}").FontSize(20).Bold();
+            col.Item().PaddingTop(16).PaddingBottom(18).Row(r =>
+            {
+                r.RelativeItem().Text("Date : " + o.Date.ToString("dd/MM/yyyy", Core.Text.Fr));
+                r.RelativeItem().AlignRight().Column(c =>
+                {
+                    c.Item().AlignRight().Text(t => { t.Span("Fournisseur : ").FontColor(Muted); t.Span(to?.Name ?? "Tous les fournisseurs").FontSize(13).SemiBold(); });
+                    if (to is { Phone.Length: > 0 }) c.Item().AlignRight().Text("Tél : " + to.Phone);
+                    if (to is { Address.Length: > 0 }) c.Item().AlignRight().Text(to.Address);
+                });
+            });
+            col.Item().Table(t =>
+            {
+                t.ColumnsDefinition(c => { c.ConstantColumn(40); c.RelativeColumn(3); c.ConstantColumn(80); c.ConstantColumn(90); if (to == null) c.RelativeColumn(2); });
+                (string, bool)[] heads = [("N°", false), ("Matière", false), ("Quantité", true), ("Unité", false)];
+                HeadCells(t, to == null ? [.. heads, ("Fournisseur habituel", false)] : heads);
+                for (int i = 0; i < o.Lines.Count; i++)
+                {
+                    var m = stock.Material(o.Lines[i].MaterialId);
+                    Cell(t, 5).Text($"{i + 1}");
+                    Cell(t, 5).Text(m.Name);
+                    Cell(t, 5).AlignRight().Text(Core.Text.Number(o.Lines[i].Qty)).SemiBold();
+                    Cell(t, 5).Text(m.Unit);
+                    if (to == null) Cell(t, 5).Text(stock.UsualSupplier(m) is { } s ? stock.SupplierName(s) : "");
+                }
+            });
+            col.Item().ShowEntire().Column(end =>
+            {
+                if (o.Note != "") end.Item().PaddingTop(16).Text(t => { t.Span("Remarque : ").FontColor(Muted); t.Span(o.Note); });
                 end.Item().PaddingTop(30).AlignRight().Text("Cachet et signature").FontColor(Muted);
             });
         }, true);

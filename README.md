@@ -12,6 +12,8 @@ Programme Windows (.NET 8, WPF, SQLite) pour un laboratoire de prothèse dentair
 - Fiche déchirée : « Annulé ». Fiche utilisée mais pas reçue : « En attente », puis facturée dans le mois où elle arrive.
 - Deux factures : complète (toutes les fiches) et deuxième facture (lignes choisies avec « + »), en PDF, en Excel ou à l'imprimante. Le client de la deuxième peut être « Docteur passager » ou un autre nom.
 - Tableau de bord : revenu par mois, par docteur et par travail, nombre de pièces par travail chaque mois (Zircone, CCM…), avances, tarifs comparés et prix facturés hors tarif.
+- Stock des matières premières : fournisseurs, factures d'achat (HT, TVA, TTC), consommation du jour, seuil minimum par matière, liste à commander,
+  bons de commande par fournisseur ou globaux (jamais de prix dessus). Chaque quantité garde son fournisseur, sa facture et son prix.
 - Import d'un classeur Excel du laboratoire (Réglages) : ajoute ce qui manque, sans rien remplacer ni compter deux fois.
 
 ## Construire
