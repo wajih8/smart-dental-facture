@@ -1,7 +1,14 @@
 name: Construire le programme
 
 # Se lance à la main : onglet Actions > Construire le programme > Run workflow
-on: workflow_dispatch
+# Avec une version (ex. v1.0.0), le .exe est aussi publié dans « Releases », visible par tout le monde
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à publier, ex. v1.0.0 (vide : construire seulement)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -25,3 +32,34 @@ jobs:
           path: dist/*.exe
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    needs: build
+    if: inputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Smart Dental Facture
+          path: dist
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version attendue : v1.0.0"; exit 1; }
+          mv "dist/Smart Dental Facture.exe" SmartDentalFacture.exe
+          cat > notes.md <<'EOF'
+          Programme Windows (64 bits) pour laboratoire de prothèse dentaire : fiches, factures, tableau de bord et stock.
+
+          1. Téléchargez **SmartDentalFacture.exe** ci-dessous et ouvrez-le. Rien à installer.
+          2. Si Windows affiche un avertissement SmartScreen : **Informations complémentaires → Exécuter quand même** (le programme n'est pas signé).
+
+          Le programme démarre vide. Les données restent sur votre PC, dans `Documents\Smart Dental Facture`.
+          EOF
+          sha256sum SmartDentalFacture.exe
+          gh release create "$VERSION" SmartDentalFacture.exe --target "$GITHUB_SHA" --title "Smart Dental Facture $VERSION" --notes-file notes.md

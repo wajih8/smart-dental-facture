@@ -16,6 +16,10 @@ Programme Windows (.NET 8, WPF, SQLite) pour un laboratoire de prothèse dentair
   bons de commande par fournisseur ou globaux (jamais de prix dessus). Chaque quantité garde son fournisseur, sa facture et son prix.
 - Import d'un classeur Excel du laboratoire (Réglages) : ajoute ce qui manque, sans rien remplacer ni compter deux fois.
 
+## Télécharger
+
+Le `.exe` prêt à utiliser est dans [Releases](https://github.com/wajih8/smart-dental-facture/releases/latest). Il démarre sans données.
+
 ## Construire
 
 ```powershell
